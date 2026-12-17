@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fluent — British English Coach</title>
+<meta name="theme-color" content="#0d1322">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fluent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0d1322;--card:#151e34;--card2:#1c2742;--text:#eef1f8;--muted:#93a0bd;--line:#27324f;
+  --accent:#e8b04b;--accent-ink:#1a1407;--blue:#6b95f2;--good:#3ecf8e;--bad:#ef5b6b;--warn:#f5c04a;
+  --shadow:0 6px 24px rgba(0,0,0,.25);--r:18px;
+}
+[data-theme=light]{
+  --bg:#f4f2ec;--card:#ffffff;--card2:#f1eee6;--text:#18213a;--muted:#687189;--line:#e3dfd5;
+  --accent:#b9791c;--accent-ink:#fff;--blue:#2f5fd0;--good:#1f9e68;--bad:#d23a4c;--warn:#b98a10;
+  --shadow:0 4px 18px rgba(30,30,60,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select{font:inherit;color:var(--text)}
+.serif{font-family:Georgia,"Times New Roman",serif}
+/* Splash */
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .logo{width:88px;height:88px;border-radius:24px;background:linear-gradient(135deg,#1c2a52,#0d1322);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font:700 52px Georgia,serif;color:var(--accent);box-shadow:var(--shadow);animation:pop .6s ease}
+#splash h1{font:700 32px Georgia,serif;margin:18px 0 4px;letter-spacing:.5px}
+#splash p{color:var(--muted);margin:0}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+/* Layout */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:10px;font:700 22px Georgia,serif}
+.brand .mini{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px}
+.iconbtn{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line)}
+.iconbtn svg{width:20px;height:20px}
+main{max-width:640px;margin:0 auto;padding:6px 16px calc(96px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--muted);padding:4px 0;border-radius:12px}
+.tabs button svg{width:23px;height:23px}
+.tabs button.on{color:var(--accent);font-weight:600}
+h2{font:700 24px Georgia,serif;margin:10px 2px 4px}
+h3{font-size:16px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 2px 14px;font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:600;font-size:15px}
+.btn svg{width:18px;height:18px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.blue{background:var(--blue);color:#fff;border-color:transparent}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn.block{width:100%}
+.btn.sm{padding:8px 12px;font-size:13.5px;border-radius:11px}
+.btn:disabled{opacity:.45}
+.btn.rec{background:var(--bad);color:#fff;border-color:transparent;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,91,107,.5)}50%{box-shadow:0 0 0 10px rgba(239,91,107,0)}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.list .item{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}
+.list .item:last-child{border-bottom:0}
+.item .grow{flex:1;min-width:0}
+.badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--card2);color:var(--muted);white-space:nowrap}
+.badge.good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.badge.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.badge.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.bar{height:8px;border-radius:99px;background:var(--card2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.bar.done i{background:var(--good)}
+.plan .item{cursor:pointer}
+.plan .ico{width:40px;height:40px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex:none}
+.plan .ico svg{width:20px;height:20px;color:var(--accent)}
+.tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center}
+.tick.on{background:var(--good);border-color:var(--good);color:#fff}
+.tick svg{width:14px;height:14px}
+.hero{background:linear-gradient(135deg,#1e2c56,#141c33);border:1px solid #2d3c69;color:#eef1f8}
+[data-theme=light] .hero{background:linear-gradient(135deg,#1f2d57,#2c3f78);border-color:transparent}
+.hero .muted{color:#aab6d4}
+.streak{font:700 42px Georgia,serif;color:var(--accent);line-height:1}
+[data-theme=light] .hero .streak{color:#f1c26b}
+.stat{background:var(--card2);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:22px;font-family:Georgia,serif}
+.stat span{font-size:12.5px;color:var(--muted)}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
+.heat div{aspect-ratio:1;border-radius:6px;background:var(--card2)}
+.heat .l1{background:color-mix(in srgb,var(--accent) 30%,var(--card2))}
+.heat .l2{background:color-mix(in srgb,var(--accent) 55%,var(--card2))}
+.heat .l3{background:color-mix(in srgb,var(--accent) 80%,var(--card2))}
+.heat .l4{background:var(--good)}
+.heat .today{outline:2px solid var(--text);outline-offset:1px}
+.sentence{font:600 24px/1.45 Georgia,serif;margin:6px 0 4px}
+.sentence b{color:var(--accent);font-weight:700}
+.sentence .w{border-radius:6px;padding:0 2px}
+.sentence .ok{color:var(--good)}
+.sentence .miss{color:var(--bad);text-decoration:underline wavy}
+.status{min-height:24px;font-weight:600;color:var(--blue);margin:10px 0 2px}
+.status.turn{color:var(--good)}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.controls .btn{flex-direction:column;padding:12px 6px;font-size:13px;gap:4px}
+.score{font:700 40px Georgia,serif}
+.tip{background:color-mix(in srgb,var(--blue) 12%,transparent);border:1px solid color-mix(in srgb,var(--blue) 35%,transparent);border-radius:14px;padding:12px 14px;font-size:14.5px}
+.wordchip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;margin:0 6px 8px 0;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:15px}
+.wordchip small{color:var(--muted)}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:8px}
+.pair .vs{color:var(--muted);font-size:12px}
+.quizopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.quizopts .btn{padding:16px;font-size:18px}
+.quizopts .btn.right{background:var(--good);color:#fff}
+.quizopts .btn.wrong{background:var(--bad);color:#fff}
+.flash{min-height:230px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.flash .ph{font:700 28px Georgia,serif;margin-bottom:8px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:9px 4px;border-radius:10px;font-size:14px;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.search{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin-bottom:10px;outline:none}
+.search:focus{border-color:var(--accent)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left}
+.mode .e{font-size:26px}
+.mode b{display:block;margin:6px 0 2px}
+.mode span{font-size:13px;color:var(--muted)}
+.prompt{font:600 21px/1.4 Georgia,serif;margin:8px 0 14px}
+.timer{font:700 56px Georgia,serif;text-align:center;margin:10px 0 0;font-variant-numeric:tabular-nums}
+.live{min-height:120px;max-height:260px;overflow:auto;background:var(--card2);border-radius:14px;padding:12px;font-size:16px}
+.live i{color:var(--muted)}
+.transcript{background:var(--card2);border-radius:14px;padding:12px;line-height:1.7}
+mark.fill{background:color-mix(in srgb,var(--warn) 35%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+mark.flag{background:color-mix(in srgb,var(--bad) 30%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.note{border-left:3px solid var(--bad);padding:6px 10px;margin-bottom:8px;background:var(--card2);border-radius:0 10px 10px 0;font-size:14.5px}
+.sel{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.modal.hidden{display:none}
+.sheet{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-weight:600;padding:6px 0;margin-bottom:4px}
+.back svg{width:18px;height:18px}
+.play{width:38px;height:38px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.play svg{width:16px;height:16px;color:var(--accent)}
+.empty{text-align:center;padding:24px 10px;color:var(--muted)}
+.hr{height:1px;background:var(--line);margin:14px 0}
+audio{width:100%;margin-top:8px}
+.kbd{font-family:Georgia,serif;font-weight:700;color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="splash"><div class="logo">F</div><h1>Fluent</h1><p>Speak British English, naturally.</p></div>
+
+<header class="top">
+  <div class="brand"><div class="mini">F</div>Fluent</div>
+  <div class="row">
+    <button class="iconbtn" data-a="theme" aria-label="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <button class="iconbtn" data-a="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav class="tabs" id="tabs">
+  <button data-a="tab" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
+  <button data-a="tab" data-t="shadow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>Shadow</button>
+  <button data-a="tab" data-t="sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h2M6 8v8M10 5v14M14 8v8M18 10v4M22 12h-2"/></svg>Sounds</button>
+  <button data-a="tab" data-t="phrases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Phrases</button>
+  <button data-a="tab" data-t="speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>Speak</button>
+</nav>
+
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+"use strict";
+/* ================= CONTENT ================= */
+const SENTENCES = {
+  "Everyday":[
+    "I'm just *popping* to the *shops*. Do you *need* anything?",
+    "Could you *pass* me the *salt*, please?",
+    "I *didn't* get much *sleep* last night.",
+    "Let's *grab* a *coffee* later, if you're *free*.",
+    "I'll be there in about *ten* minutes.",
+    "Sorry, I *completely* forgot about it.",
+    "What are you *up* to this *weekend*?",
+    "It's *absolutely* *freezing* outside today."],
+  "Small talk":[
+    "Lovely *weather* today, *isn't* it?",
+    "How's your *week* been so *far*?",
+    "Have you been *busy* at *work*?",
+    "I *can't* believe it's *December* already.",
+    "Did you get up to anything *nice* at the *weekend*?",
+    "It's been *ages*! How *are* you?",
+    "Not *bad*, thanks. *Can't* complain.",
+    "Anyway, I'd better get *going*. Nice to *see* you."],
+  "Work":[
+    "I'll *look* into it and get *back* to you.",
+    "Could we *push* the meeting to *Thursday*?",
+    "Just to *clarify*, do you mean the *new* version?",
+    "I've *finished* the report. Shall I *send* it over?",
+    "Sorry, I didn't *quite* catch that. Could you say it *again*?",
+    "I'm happy to *help*, but I'll need a bit more *time*.",
+    "Let me *double-check* and confirm by the end of the *day*.",
+    "That's a *good* point. I *hadn't* thought of that."],
+  "Phone calls":[
+    "Hi, I'm *calling* about the *house* for rent on *Station* Road.",
+    "Could I *speak* to someone about my *bill*, please?",
+    "Sorry, you're *breaking* up. Could you *repeat* that?",
+    "Would it be *possible* to book an *appointment* for *Monday*?",
+    "Can I *take* a *message*?",
+    "Thanks for your *help*. Have a *good* day.",
+    "I'm *afraid* that time doesn't *work* for me.",
+    "Could you *spell* that for me, please?"],
+  "Interviews":[
+    "Thank you for having me. It's *nice* to *meet* you.",
+    "I *really* enjoy solving *problems* with *data*.",
+    "In my *last* role, I was *responsible* for *training* new staff.",
+    "One of my *strengths* is that I *stay* calm under *pressure*.",
+    "I'm *keen* to *develop* my skills in this *area*.",
+    "That's a *great* question. Let me *think* for a *moment*.",
+    "Could you tell me a bit more about the *team*?",
+    "I'd *love* to be part of what you're *building* here."],
+  "Shops & services":[
+    "Can I pay by *card*?",
+    "Do you have this in a *smaller* *size*?",
+    "I'd like to *return* this, please. I've got the *receipt*.",
+    "Could I get a *large* *latte* to take *away*?",
+    "Is there a *table* for *two*?",
+    "Excuse me, where can I *find* the *bread*?",
+    "Could I have the *bill*, please?",
+    "No, that's *everything*, thanks. *Cheers*."]
+};
+const SHADOW = []; Object.entries(SENTENCES).forEach(([cat,arr])=>arr.forEach((t,i)=>SHADOW.push({id:cat.slice(0,3).toLowerCase()+i,cat,t})));
+
+const SOUNDS = [
+  {id:"vw",title:"V vs W",icon:"V/W",
+   why:"Urdu uses one sound (و) for both, so “very well” often comes out as “wery vell”. English treats them as two completely different sounds.",
+   tip:"<b>V</b>: rest your top teeth lightly on your bottom lip and buzz.<br><b>W</b>: round your lips like a kiss, no teeth at all, then open them.",
+   pairs:[["vest","west"],["vine","wine"],["vet","wet"],["vary","wary"],["verse","worse"],["viper","wiper"],["vile","while"],["veil","whale"]],
+   words:["very well","visit","video","view","vowel","wave","weather","wolf","we've","village","wonderful","wave goodbye"],
+   line:"We visited a very wonderful village in Wales."},
+  {id:"th",title:"TH sounds",icon:"TH",
+   why:"“Th” doesn't exist in Urdu, so it's often replaced with t or d (“tank you”, “dis”). Native ears notice this instantly.",
+   tip:"Put the tip of your tongue <b>between your teeth</b>. Blow air for <b>think</b> (no voice). Buzz for <b>this</b> (voice on). Don't tap the tongue — let air flow.",
+   pairs:[["thin","tin"],["three","tree"],["thank","tank"],["thought","taught"],["then","den"],["they","day"],["those","doze"],["breathe","breed"]],
+   words:["think","through","thirty","healthy","birthday","mother","weather","other","together","clothes","the","with"],
+   line:"I think three of them are together with their mother."},
+  {id:"td",title:"Soft T and D",icon:"T/D",
+   why:"Urdu ٹ and ڈ curl the tongue back, which makes English t and d sound heavy. English t/d are lighter and further forward.",
+   tip:"Touch the <b>tip</b> of your tongue on the bumpy ridge just behind your top teeth — not further back, and don't curl it. Keep it quick and light.",
+   pairs:null,
+   words:["today","dinner","tired","doctor","ten","dad","student","data","tomorrow","didn't","daughter","tidy"],
+   line:"The doctor told Dad to try to get to bed at ten."},
+  {id:"r",title:"Silent R (British)",icon:"R",
+   why:"In standard British English, R is only pronounced before a vowel. Rolling or pronouncing every R sounds non-British.",
+   tip:"If R comes <b>after</b> a vowel, drop it: car = “cah”, water = “waw-tuh”, work = “wuhk”. But say it when a vowel follows: “far away” = “fa-raway”.",
+   pairs:null,
+   words:["car","water","work","bird","morning","teacher","first","hard","here","sure","better","computer"],
+   line:"The teacher's car was parked near the park."},
+  {id:"schwa",title:"The “uh” sound (schwa)",icon:"ə",
+   why:"The most common sound in English. Unstressed syllables shrink to a quick, relaxed “uh”. Pronouncing every vowel fully makes speech sound careful and foreign.",
+   tip:"Relax your mouth completely and say a tiny “uh”. Only the stressed syllable gets a full vowel.",
+   pairs:null,
+   words:[["banana","buh-NAH-nuh"],["today","tuh-DAY"],["problem","PROB-luhm"],["about","uh-BOUT"],["support","suh-PORT"],["Saturday","SAT-uh-dee"],["chocolate","CHOK-luht"],["comfortable","KUMF-tuh-bul"],["London","LUN-duhn"],["doctor","DOK-tuh"]],
+   line:"A cup of tea and a banana for breakfast."},
+  {id:"stress",title:"Word stress",icon:"Ó",
+   why:"English hits one syllable hard and rushes the rest. Wrong stress confuses listeners more than wrong sounds do.",
+   tip:"Make the stressed syllable <b>longer, louder and higher</b>. Squash the others.",
+   pairs:null,
+   words:[["photograph","PHO-to-graph"],["photography","pho-TOG-ra-phy"],["develop","de-VEL-op"],["hotel","ho-TEL"],["interesting","IN-tres-ting"],["vegetable","VEJ-tuh-bul"],["Wednesday","WENZ-day"],["important","im-POR-tant"],["technology","tek-NOL-o-jee"],["economy","i-KON-o-mee"]],
+   line:"It's important to develop your photography."},
+  {id:"ed",title:"-ED endings",icon:"-ed",
+   why:"Past-tense -ed has three sounds. Saying “work-ed” or “play-ed” as two syllables is a very common mistake.",
+   tip:"After voiceless sounds (k, p, s, sh, ch, f) → <b>t</b>: worked = “workt”.<br>After voiced sounds → <b>d</b>: played = “playd”.<br>Only after t or d → <b>id</b>: wanted = “wan-tid”.",
+   pairs:null,
+   words:[["worked","workt"],["stopped","stopt"],["asked","askt"],["watched","watcht"],["played","playd"],["called","calld"],["lived","livd"],["wanted","wan-tid"],["needed","nee-did"],["decided","de-sigh-did"]],
+   line:"I worked late, called my mum and decided to stay in."}
+];
+
+const PHRASES_RAW = {
+  "Everyday":[
+    ["Fair enough","That's reasonable; I accept that","“I can't come, I've got work.” “Fair enough.”"],
+    ["To be honest","Saying what you really think","To be honest, I'd rather stay in tonight."],
+    ["It's not the end of the world","It's not a big problem","We missed the bus, but it's not the end of the world."],
+    ["I'll give it a go","I'll try it","I've never cooked that, but I'll give it a go."],
+    ["Sort it out","Fix or organise something","Don't worry, I'll sort it out tomorrow."],
+    ["I'm on my way","I'm coming now","I'm on my way, see you in ten."],
+    ["Running late","Going to arrive late","Sorry, I'm running a bit late."],
+    ["No worries","It's fine / you're welcome","“Sorry I'm late.” “No worries.”"],
+    ["In a bit","Soon / a little later","I'll call you in a bit."],
+    ["It slipped my mind","I forgot","Sorry, it completely slipped my mind."],
+    ["Keep me posted","Keep me updated","Keep me posted on the interview."],
+    ["It's up to you","You decide","Pizza or curry? It's up to you."]],
+  "Polite":[
+    ["Would you mind…?","Polite way to ask for something","Would you mind opening the window?"],
+    ["Sorry to bother you","Polite way to interrupt","Sorry to bother you, but is this seat free?"],
+    ["I was wondering if…","Very polite request","I was wondering if you could help me with this."],
+    ["If you don't mind me asking","Before a personal question","If you don't mind me asking, where are you from?"],
+    ["Could you possibly…?","Extra-polite request","Could you possibly send it again?"],
+    ["I'm afraid…","Polite way to give bad news","I'm afraid we're fully booked."],
+    ["That's very kind of you","Thanking someone warmly","Thanks for the lift, that's very kind of you."],
+    ["After you","Let someone go first","(At a door) After you."],
+    ["Not at all","Polite reply to thanks or “do you mind?”","“Do you mind if I sit here?” “Not at all.”"]],
+  "Work":[
+    ["Get back to you","Reply later","Let me check and get back to you."],
+    ["Touch base","Have a quick check-in","Let's touch base on Monday."],
+    ["On the same page","Understand things the same way","Just making sure we're on the same page."],
+    ["Bear with me","Please wait a moment","Bear with me while I find the file."],
+    ["A heads-up","An early warning","Just a heads-up: the meeting's moved to 3pm."],
+    ["Bring someone up to speed","Update someone fully","Can you bring me up to speed on the project?"],
+    ["Off the top of my head","Without checking","Off the top of my head, it's about £500."],
+    ["Run it by someone","Ask for their opinion first","Let me run it by my manager first."],
+    ["Snowed under","Very busy","I'm snowed under at work this week."],
+    ["Take it on board","Accept and consider feedback","Thanks, I'll take that on board."],
+    ["Fair point","You're right about that","Fair point, let's change it."]],
+  "Small talk":[
+    ["How's it going?","How are you?","Hiya! How's it going?"],
+    ["Not too bad","I'm fine (very British reply)","“How are you?” “Not too bad, thanks.”"],
+    ["Can't complain","Things are okay","Busy, but can't complain."],
+    ["What have you been up to?","What have you been doing?","Long time no see! What have you been up to?"],
+    ["Anyway…","Change topic or end a chat","Anyway, I'd better get going."],
+    ["It's been ages","It's been a long time","Oh wow, it's been ages!"],
+    ["Lovely to see you","Nice to see you","Lovely to see you, take care."],
+    ["Mind how you go","Take care (when leaving)","See you tomorrow. Mind how you go!"],
+    ["Typical British weather","Joke about the weather changing","Sunny this morning, raining now. Typical British weather."]],
+  "Opinions":[
+    ["I reckon","I think","I reckon it'll rain later."],
+    ["If you ask me","In my opinion","If you ask me, it's too expensive."],
+    ["I see what you mean, but…","Polite disagreement","I see what you mean, but I'm not sure it'll work."],
+    ["I'm not so sure about that","Gentle disagreement","Hmm, I'm not so sure about that."],
+    ["Spot on","Exactly right","Your answer was spot on."],
+    ["That makes sense","I understand; that's logical","Ah, that makes sense now."],
+    ["On the other hand","Showing the other side","It's cheap. On the other hand, it's far away."],
+    ["I couldn't agree more","I totally agree","I couldn't agree more."],
+    ["Not my cup of tea","Not something I like","Horror films aren't really my cup of tea."]],
+  "Feelings":[
+    ["Over the moon","Very happy","She was over the moon with her results."],
+    ["Gutted","Very disappointed","I was gutted when they lost."],
+    ["Fed up","Annoyed; had enough","I'm fed up with this traffic."],
+    ["A bit under the weather","Slightly ill","I'm feeling a bit under the weather."],
+    ["Chuffed","Pleased","I'm well chuffed with my new phone."],
+    ["I can't be bothered","I don't have the energy","I can't be bothered to cook tonight."],
+    ["You made my day","You made me very happy","Thanks for the message, you made my day."]],
+  "Casual British":[
+    ["Cheers","Thanks / goodbye","Cheers, mate!"],
+    ["Knackered","Very tired","I'm absolutely knackered."],
+    ["Fancy a brew?","Would you like a cup of tea?","Fancy a brew before we start?"],
+    ["Quid","Pound(s) of money","It cost me twenty quid."],
+    ["Alright?","Hello / how are you?","“Alright?” “Yeah, alright, you?”"],
+    ["Sorted","Done / fixed","Tickets are sorted."],
+    ["Gobsmacked","Shocked, amazed","I was gobsmacked by the price."],
+    ["Skint","Having no money","Can't come out, I'm skint this month."],
+    ["A faff","Unnecessary hassle","Parking in town is such a faff."],
+    ["Bits and bobs","Small various things","I just need a few bits and bobs from the shop."],
+    ["Taking the mick","Joking, or taking advantage","£10 for a coffee? They're taking the mick."],
+    ["Loads","A lot","There were loads of people there."]],
+  "Phone & problems":[
+    ["You're breaking up","Your signal is bad","Sorry, you're breaking up."],
+    ["Could you hold on a sec?","Please wait a moment","Could you hold on a sec? I'll check."],
+    ["I'll put you through","I'll connect you","One moment, I'll put you through."],
+    ["Sorry, I didn't catch that","I didn't hear or understand","Sorry, I didn't catch your name."],
+    ["There seems to be a problem with…","Polite complaint","There seems to be a problem with my bill."],
+    ["I'd like to make a complaint","Formal complaint","I'd like to make a complaint about the delivery."],
+    ["What's the best way to…?","Asking for advice","What's the best way to get to the station?"]]
+};
+const PHRASES=[]; Object.entries(PHRASES_RAW).forEach(([cat,arr])=>arr.forEach((p,i)=>PHRASES.push({id:cat.replace(/\W/g,'').slice(0,4).toLowerCase()+i,cat,p:p[0],m:p[1],e:p[2]})));
+
+const MODES = [
+  {id:"free",e:"💬",t:"Free talk",d:"Talk about anything",p:["Tell me about your favourite food and how it's made.","Describe the place where you grew up.","Talk about a film or show you enjoyed recently.","What would you do with a completely free day tomorrow?","Describe your perfect weekend.","Talk about a skill you want to learn and why.","Tell me about a memorable trip you've taken.","What's something that made you laugh recently?"]},
+  {id:"narrate",e:"🧠",t:"Think in English",d:"Narrate your day out loud",p:["Describe exactly what you did this morning, step by step.","Describe the room you're in right now.","Talk through your plans for the rest of the day.","Describe what you can see out of the nearest window.","Talk through how you make a cup of tea.","Describe your journey to work or college.","Describe what's in your fridge and what you could cook."]},
+  {id:"interview",e:"💼",t:"Job interview",d:"Answer real questions",p:["Tell me about yourself.","Why do you want this job?","What's your biggest strength?","Tell me about a time you solved a difficult problem.","Where do you see yourself in five years?","Tell me about a time you worked in a team.","Why should we hire you?","What's a weakness you're working on?","Tell me about a time you made a mistake and what you learned."]},
+  {id:"phone",e:"📞",t:"Phone call",d:"Role-play real calls",p:["Call a landlord to ask about a house for rent and arrange a viewing.","Call your GP surgery to book an appointment.","Call a company to complain about a wrong bill.","Call a restaurant to book a table for four on Saturday.","Leave a voicemail inviting a friend over for dinner.","Call your bank because your card isn't working.","Call a garage to book your car in for a service."]},
+  {id:"opinion",e:"⚖️",t:"Opinions",d:"Give and defend a view",p:["Is social media good or bad for people? Why?","Should everyone learn to cook?","Is it better to live in a city or the countryside?","Will AI create more jobs than it removes?","Is it better to rent or buy a home?","Should the working week be four days?","Is it better to save money or enjoy it now?"]},
+  {id:"explain",e:"🎓",t:"Explain it",d:"Teach something simply",p:["Explain how to make your favourite dish.","Explain a game or sport to someone who's never played it.","Explain how to take a good photo on a phone.","Explain what you do at work to a ten-year-old.","Explain how to get from your home to the city centre.","Explain a tradition from your culture to a British friend."]}
+];
+
+const FILLERS = ["um+","uh+","er+","erm+","like","you know","basically","actually","literally","sort of","kind of","i mean"];
+const DESI = [
+  [/\bdo one thing\b/gi,"“Do one thing”","Here's what you could do… / How about this…"],
+  [/\b(?:kindly |please )?do the needful\b/gi,"“Do the needful”","Could you sort this out, please?"],
+  [/\bwhat is your good name\b/gi,"“What is your good name”","What's your name?"],
+  [/\bprepone[ds]?\b/gi,"“Prepone”","Bring it forward"],
+  [/\bout of station\b/gi,"“Out of station”","Out of town / away"],
+  [/\bpassed out (?:from|of)\b/gi,"“Passed out from (college)”","Graduated from… (in the UK, “passed out” means fainted!)"],
+  [/\bi am having (?:a|an|two|three|one)\b/gi,"“I am having a…” (for owning)","I have a… / I've got a…"],
+  [/\bi am (?:knowing|understanding|liking|wanting)\b/gi,"“I am knowing / understanding”","I know / I understand / I like / I want"],
+  [/\brevert back\b/gi,"“Revert back”","Get back to you / reply"],
+  [/\bsame to same\b/gi,"“Same to same”","Exactly the same"],
+  [/\b(?:today|now|here|there) (?:itself|only)\b/gi,"“Today itself / now only”","Today / right now / just here"],
+  [/\bcousin (?:brother|sister)\b/gi,"“Cousin brother / sister”","My cousin"],
+  [/\bupdation\b/gi,"“Updation”","Update"],
+  [/\bdiscuss about\b/gi,"“Discuss about”","Discuss (no “about”)"],
+  [/\breturn back\b/gi,"“Return back”","Return / go back"],
+  [/\bsince (?:two|three|four|five|six|ten|\d+) (?:years|months|weeks|days)\b/gi,"“Since two years”","For two years"],
+  [/\bmention not\b/gi,"“Mention not”","You're welcome / no worries"],
+  [/\bi am coming in\b/gi,"“I am coming in 5 minutes”","I'll be there in 5 minutes"],
+  [/\bfor what\b/gi,"“For what?”","What for? / Why?"],
+  [/\bmyself \w+ and\b/gi,"“Myself Ali and…” (introducing)","I'm Ali, and…"]
+];
+
+const TIPS = [
+  "Shadow the same sentence until it's boring. Boring means it's becoming automatic.",
+  "Replace “very good” with “brilliant”, “lovely” or “spot on” today.",
+  "British people soften requests: “Could you…?” sounds far more natural than “Give me…”.",
+  "When you're stuck, use a filler that sounds natural: “Let me think…” instead of “umm”.",
+  "Contractions are normal: say “I'm”, “it's”, “don't”, “I'll” — not “I am”, “it is”.",
+  "Speed isn't fluency. Smooth, relaxed and clear beats fast every time.",
+  "Watch one short BBC clip today and copy the presenter's rhythm, not just the words.",
+  "Narrate what you're doing for one minute in English. It trains your brain to stop translating.",
+  "Record yourself once a week on the same prompt. In a month you'll hear the difference.",
+  "The schwa “uh” is the secret of the British rhythm: “a cup of tea” = “uh KUP uh TEE”."
+];
+
+/* ================= STATE ================= */
+const KEY="fluent.v1";
+const GOALS={shadow:5,sound:10,phrases:5,speakSec:120};
+const defaultState=()=>({settings:{theme:"dark",voiceURI:"",rate:0.9},days:{},shadow:{},phrases:{},sessions:[],sounds:{}});
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s)return defaultState();const d=defaultState();return Object.assign(d,s,{settings:Object.assign(d.settings,s.settings||{})})}catch(e){return defaultState()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const pad=n=>String(n).padStart(2,"0");
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayKey=()=>dkey(new Date());
+function day(k=todayKey()){return S.days[k]||(S.days[k]={shadow:0,sound:0,phrases:0,speakSec:0})}
+function bump(f,n=1){day()[f]+=n;save()}
+function active(k){const d=S.days[k];return !!(d&&(d.shadow||d.sound||d.phrases||d.speakSec))}
+function goalsMet(k){const d=S.days[k];if(!d)return 0;return Object.keys(GOALS).filter(g=>d[g]>=GOALS[g]).length}
+function streak(){let n=0;const d=new Date();if(!active(dkey(d)))d.setDate(d.getDate()-1);while(active(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function dayIndex(){return Math.floor(new Date(todayKey()+"T00:00:00").getTime()/864e5)}
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const plain=t=>t.replace(/\*/g,"");
+const stressHTML=t=>esc(t).replace(/\*([^*]+)\*/g,"<b>$1</b>");
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2300)}
+const I={
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>',
+  slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
+  loop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>',
+  stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',
+  rec:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>',
+  head:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>',
+  wave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h2M6 8v8M10 5v14M14 8v8M18 10v4M22 12h-2"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
+};
+
+/* ================= SPEECH OUT (British voice) ================= */
+const TTS = "speechSynthesis" in window;
+let voices=[];
+function loadVoices(){if(TTS)voices=speechSynthesis.getVoices()}
+if(TTS){loadVoices();speechSynthesis.onvoiceschanged=()=>{loadVoices();if(!$("#modal").classList.contains("hidden")&&$("#voiceSel"))openSettings()}}
+function gbVoices(){return voices.filter(v=>/en[-_]GB/i.test(v.lang))}
+function pickVoice(){
+  if(S.settings.voiceURI){const v=voices.find(v=>v.voiceURI===S.settings.voiceURI);if(v)return v}
+  const gb=gbVoices();
+  return gb.find(v=>/google/i.test(v.name))||gb.find(v=>/(daniel|serena|kate|arthur|martha|sonia|ryan|libby)/i.test(v.name))||gb[0]||voices.find(v=>/^en/i.test(v.lang))||null;
+}
+let speakToken=0;
+function speak(text,rate){
+  return new Promise(res=>{
+    if(!TTS){toast("Your browser can't play speech");return res()}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(plain(text));
+    u.lang="en-GB";const v=pickVoice();if(v)u.voice=v;
+    u.rate=rate||S.settings.rate;
+    let done=false;const fin=()=>{if(!done){done=true;res()}};
+    u.onend=fin;u.onerror=fin;
+    const words=plain(text).split(/\s+/).length;
+    setTimeout(fin,(words*600)/(u.rate)+2500);
+    speechSynthesis.speak(u);
+  });
+}
+function stopSpeak(){speakToken++;if(TTS)speechSynthesis.cancel()}
+
+/* ================= SPEECH IN (recognition) ================= */
+const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+function listenOnce(onInterim){
+  return new Promise((res,rej)=>{
+    if(!SR){rej(new Error("unsupported"));return}
+    const r=new SR();r.lang="en-GB";r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
+    let best="",alts=[];
+    r.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;best=t;
+      const last=e.results[e.results.length-1];if(last.isFinal){alts=[];for(let j=0;j<last.length;j++)alts.push(last[j].transcript)}
+      onInterim&&onInterim(t)};
+    r.onerror=e=>{if(e.error==="no-speech"){res({text:"",alts:[]})}else rej(e)};
+    r.onend=()=>res({text:best,alts:alts.length?alts:[best]});
+    try{r.start()}catch(e){rej(e)}
+    listenOnce.current=r;
+  });
+}
+function srError(e){
+  if(e&&e.message==="unsupported")toast("Speech checking isn't supported in this browser. Try Chrome.");
+  else if(e&&e.error==="not-allowed")toast("Please allow microphone access");
+  else if(e&&e.error==="network")toast("Speech checking needs an internet connection");
+  else toast("Couldn't hear you. Try again.");
+}
+
+/* word normalising + comparison */
+function norm(t){
+  return " "+t.toLowerCase().replace(/[’‘]/g,"'")
+   .replace(/\bcan't\b/g,"can not").replace(/\bcannot\b/g,"can not").replace(/\bwon't\b/g,"will not").replace(/\bshan't\b/g,"shall not")
+   .replace(/\blet's\b/g,"let us").replace(/n't\b/g," not").replace(/'ll\b/g," will").replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'m\b/g," am").replace(/'d\b/g," would")
+   .replace(/\b(it|that|what|there|here|he|she|who|how|where)'s\b/g,"$1 is").replace(/'s\b/g,"s")
+   .replace(/£/g," pound ").replace(/-/g," ").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim()+" ";
+}
+const toks=t=>norm(t).trim().split(" ").filter(Boolean);
+function compare(target,said){
+  const a=toks(target),b=toks(said);const n=a.length,m=b.length;
+  const dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const hit=new Array(n).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
+  return {score:n?Math.round(dp[0][0]/n*100):0,hit,words:a};
+}
+
+/* ================= RECORDER ================= */
+const REC_OK=!!(navigator.mediaDevices&&window.MediaRecorder);
+let recorder=null,recStream=null,recChunks=[];
+async function startRecording(){
+  if(!REC_OK){toast("Recording isn't supported on this browser");return false}
+  try{recStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast("Please allow microphone access");return false}
+  const types=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/aac"];
+  const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  recorder=mt?new MediaRecorder(recStream,{mimeType:mt}):new MediaRecorder(recStream);
+  recChunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+  recorder.start();return true;
+}
+function stopRecording(){
+  return new Promise(res=>{
+    if(!recorder||recorder.state==="inactive"){res(null);return}
+    recorder.onstop=()=>{const blob=new Blob(recChunks,{type:recorder.mimeType||"audio/webm"});recStream&&recStream.getTracks().forEach(t=>t.stop());recorder=null;res(URL.createObjectURL(blob))};
+    recorder.stop();
+  });
+}
+
+/* ================= ROUTER ================= */
+let tab="today";
+const ui={shadowCat:"All",shadowIdx:null,shadowStatus:"",shadowResult:null,myRec:null,recording:false,
+  sound:null,quiz:null,sayWord:null,sayResult:null,
+  phraseMode:"review",phraseCat:"All",phraseQ:"",reveal:false,
+  mode:null,prompt:null,target:120,session:null,result:null,viewSession:null};
+const view=$("#view");
+function go(t){stopSpeak();tab=t;window.scrollTo(0,0);render()}
+function render(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  view.innerHTML=({today:rToday,shadow:rShadow,sounds:rSounds,phrases:rPhrases,speak:rSpeak})[tab]();
+  if(tab==="phrases"&&ui.phraseMode==="browse")renderPhraseList();
+}
+const H={};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;const f=H[el.dataset.a];if(f){e.preventDefault();f(el.dataset,el)}});
+
+/* ================= TODAY ================= */
+function greeting(){const h=new Date().getHours();return h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
+function rToday(){
+  const d=day(),st=streak();
+  const plan=[
+    {k:"shadow",t:"Shadow 5 sentences",ic:I.head,go:"shadow",v:d.shadow,g:GOALS.shadow,u:""},
+    {k:"sound",t:"10 sound drills",ic:I.wave,go:"sounds",v:d.sound,g:GOALS.sound,u:""},
+    {k:"phrases",t:"Practise 5 phrases",ic:I.chat,go:"phrases",v:d.phrases,g:GOALS.phrases,u:""},
+    {k:"speakSec",t:"Speak for 2 minutes",ic:I.mic,go:"speak",v:Math.floor(d.speakSec/60),g:2,u:" min",raw:d.speakSec>=GOALS.speakSec}
+  ];
+  const met=goalsMet(todayKey());
+  const pod=PHRASES[dayIndex()%PHRASES.length];
+  const inDeck=!!S.phrases[pod.id];
+  // stats
+  const shadowVals=Object.values(S.shadow);const shadowCount=shadowVals.reduce((a,b)=>a+(b.count||0),0);
+  const scored=shadowVals.filter(v=>v.best!=null);const avg=scored.length?Math.round(scored.reduce((a,b)=>a+b.best,0)/scored.length):null;
+  const learned=Object.values(S.phrases).filter(p=>p.box>=4).length;
+  const mins=Math.round(Object.values(S.days).reduce((a,b)=>a+(b.speakSec||0),0)/60);
+  // heatmap 35 days
+  let heat="";const start=new Date();start.setDate(start.getDate()-34);
+  for(let i=0;i<35;i++){const dd=new Date(start);dd.setDate(start.getDate()+i);const k=dkey(dd);const g=goalsMet(k);const lv=g>=4?4:g>=1?g:(active(k)?1:0);heat+=`<div class="${lv?"l"+lv:""} ${k===todayKey()?"today":""}" title="${k}"></div>`}
+  const recent=S.sessions.slice(-3).reverse();
+  return `
+  <h2>${greeting()} 👋</h2><p class="sub">${met===4?"Perfect day! Everything done. Brilliant work.":"Your 15–30 minute daily plan. Little and often wins."}</p>
+  <div class="card hero"><div class="row between">
+    <div><div class="streak">${st}</div><div class="muted small">day streak ${st>=3?"🔥":""}</div></div>
+    <div style="text-align:right"><div class="streak" style="font-size:30px">${met}/4</div><div class="muted small">goals today</div></div>
+  </div></div>
+  <div class="card plan"><h3>Today's plan</h3><div class="list">
+    ${plan.map(p=>{const done=p.raw!==undefined?p.raw:p.v>=p.g;const pct=Math.min(100,(p.k==="speakSec"?d.speakSec/GOALS.speakSec:p.v/p.g)*100);
+      return `<div class="item" data-a="tab" data-t="${p.go}"><div class="ico">${p.ic}</div><div class="grow"><div class="row between"><b style="font-size:15px">${p.t}</b><span class="muted small">${Math.min(p.v,p.g)}/${p.g}${p.u}</span></div><div class="bar ${done?"done":""}" style="margin-top:7px"><i style="width:${pct}%"></i></div></div><div class="tick ${done?"on":""}">${done?I.check:""}</div></div>`}).join("")}
+  </div></div>
+  <div class="card"><div class="row between"><span class="muted small">PHRASE OF THE DAY</span><span class="badge">${esc(pod.cat)}</span></div>
+    <div class="row between" style="margin-top:8px"><div class="serif" style="font-size:24px;font-weight:700">${esc(pod.p)}</div><button class="play" data-a="say" data-text="${esc(pod.p)}">${I.play}</button></div>
+    <div class="muted" style="margin:4px 0 8px">${esc(pod.m)}</div>
+    <div class="row between"><i>${esc(pod.e)}</i><button class="play" data-a="say" data-text="${esc(pod.e)}">${I.play}</button></div>
+    <div style="margin-top:12px">${inDeck?`<span class="badge good">In your deck ✓</span>`:`<button class="btn sm" data-a="addPhrase" data-id="${pod.id}">${I.plus} Add to my deck</button>`}</div>
+  </div>
+  <div class="card"><h3>Your progress</h3>
+    <div class="grid2">
+      <div class="stat"><b>${shadowCount}</b><span>sentences shadowed</span></div>
+      <div class="stat"><b>${avg==null?"–":avg+"%"}</b><span>avg pronunciation score</span></div>
+      <div class="stat"><b>${learned}</b><span>phrases mastered</span></div>
+      <div class="stat"><b>${mins}</b><span>minutes speaking</span></div>
+    </div>
+    <div class="row between" style="margin-top:14px"><span class="muted small">Last 5 weeks</span><span class="muted small">brighter = more goals hit</span></div>
+    <div class="heat">${heat}</div>
+  </div>
+  ${recent.length?`<div class="card"><h3>Recent speaking</h3><div class="list">${recent.map(s=>`<div class="item" data-a="openSession" data-i="${S.sessions.indexOf(s)}" style="cursor:pointer"><div class="grow"><b style="font-size:14.5px">${esc(s.prompt)}</b><div class="muted small">${s.date} · ${fmt(s.sec)}${s.wpm?` · ${s.wpm} wpm`:""}${s.fillers!=null?` · ${s.fillers} fillers`:""}</div></div>${I.next.replace("<svg",'<svg style="width:18px;color:var(--muted)"')}</div>`).join("")}</div></div>`:""}
+  <div class="tip">💡 ${esc(TIPS[dayIndex()%TIPS.length])}</div>`;
+}
+H.tab=d=>{if(d.t==="shadow")ui.shadowIdx=null;if(d.t==="sounds")ui.sound=null;go(d.t)};
+H.say=d=>speak(d.text);
+H.addPhrase=d=>{addToDeck(d.id);toast("Added to your deck");render()};
+H.openSession=d=>{ui.viewSession=+d.i;ui.result=null;ui.session=null;ui.mode=null;go("speak")};
+
+/* ================= SHADOW ================= */
+function shadowList(){return ui.shadowCat==="All"?SHADOW:SHADOW.filter(s=>s.cat===ui.shadowCat)}
+function scoreBadge(v){if(v==null)return "";const c=v>=85?"good":v>=60?"warn":"bad";return `<span class="badge ${c}">${v}%</span>`}
+function rShadow(){
+  if(ui.shadowIdx!=null)return rShadowPractice();
+  const cats=["All",...Object.keys(SENTENCES)];
+  return `<h2>Shadowing</h2><p class="sub">Listen, then copy the sentence <b>exactly</b>: the speed, rhythm and melody. <span class="kbd">Gold words</span> are stressed — hit them harder.</p>
+  <div class="chips">${cats.map(c=>`<button class="chip ${c===ui.shadowCat?"on":""}" data-a="shCat" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  <div class="card list">${shadowList().map((s,i)=>{const st=S.shadow[s.id]||{};return `<div class="item" data-a="shOpen" data-i="${i}" style="cursor:pointer"><div class="grow"><div style="font-size:15.5px">${stressHTML(s.t)}</div>${ui.shadowCat==="All"?`<div class="muted small">${esc(s.cat)}</div>`:""}</div>${scoreBadge(st.best)}${st.count&&st.best==null?`<span class="badge">×${st.count}</span>`:""}</div>`}).join("")}</div>`;
+}
+function rShadowPractice(){
+  const list=shadowList(),s=list[ui.shadowIdx],st=S.shadow[s.id]||{};
+  let sentence=stressHTML(s.t);
+  if(ui.shadowResult){const r=ui.shadowResult;sentence=r.words.map((w,i)=>`<span class="w ${r.hit[i]?"ok":"miss"}">${esc(w)}</span>`).join(" ")}
+  return `<button class="back" data-a="shBack">${I.back} All sentences</button>
+  <div class="card"><div class="row between"><span class="badge">${esc(s.cat)} · ${ui.shadowIdx+1}/${list.length}</span>${scoreBadge(st.best)}</div>
+    <div class="sentence">${sentence}</div>
+    ${ui.shadowResult?`<div class="muted small">Showing what the app heard. Tap Play to see the stress marks again.</div>`:""}
+    <div class="status ${ui.shadowStatus.startsWith("Your")?"turn":""}" id="shStatus">${esc(ui.shadowStatus)}</div>
+    <div class="controls">
+      <button class="btn" data-a="shPlay">${I.play}Play</button>
+      <button class="btn" data-a="shSlow">${I.slow}Slow</button>
+      <button class="btn primary" data-a="shRepeat">${I.loop}Repeat after me</button>
+    </div>
+  </div>
+  <div class="card"><h3>Check my pronunciation</h3><p class="muted small" style="margin-top:-4px">Say the sentence and the app checks which words came through clearly.</p>
+    <button class="btn blue block" data-a="shCheck" id="shCheckBtn">${I.mic} Tap and say it</button>
+    ${ui.shadowResult?`<div class="row" style="margin-top:14px;gap:14px"><div class="score" style="color:var(--${ui.shadowResult.score>=85?"good":ui.shadowResult.score>=60?"warn":"bad"})">${ui.shadowResult.score}%</div><div class="small"><div class="muted">You said:</div>“${esc(ui.shadowResult.said||"…")}”<div style="margin-top:4px">${ui.shadowResult.score>=85?"Brilliant! Now match the rhythm too.":ui.shadowResult.score>=60?"Good. Focus on the red words.":"Slow down and try the red words one by one."}</div></div></div>`:""}
+  </div>
+  <div class="card"><h3>Record &amp; compare</h3><p class="muted small" style="margin-top:-4px">Record yourself, then listen to you vs. the British voice. This is where real accent change happens.</p>
+    <div class="grid2"><button class="btn ${ui.recording?"rec":""} block" data-a="shRec">${ui.recording?I.stop+" Stop":I.rec+" Record"}</button>
+    <button class="btn block" data-a="shPlay">${I.play} British voice</button></div>
+    ${ui.myRec?`<div class="small muted" style="margin-top:10px">Your recording:</div><audio controls src="${ui.myRec}"></audio>`:""}
+  </div>
+  <div class="grid2"><button class="btn block" data-a="shNav" data-d="-1" ${ui.shadowIdx===0?"disabled":""}>${I.back} Previous</button><button class="btn block" data-a="shNav" data-d="1" ${ui.shadowIdx===list.length-1?"disabled":""}>Next ${I.next}</button></div>`;
+}
+function setShStatus(t){ui.shadowStatus=t;const el=$("#shStatus");if(el){el.textContent=t;el.classList.toggle("turn",t.startsWith("Your"))}}
+function curShadow(){return shadowList()[ui.shadowIdx]}
+function markShadow(score){const s=curShadow();const st=S.shadow[s.id]||(S.shadow[s.id]={count:0,best:null});st.count++;if(score!=null)st.best=Math.max(st.best||0,score);bump("shadow")}
+H.shCat=d=>{ui.shadowCat=d.c;render()};
+H.shOpen=d=>{ui.shadowIdx=+d.i;ui.shadowResult=null;ui.myRec=null;ui.shadowStatus="";render()};
+H.shBack=()=>{stopSpeak();ui.shadowIdx=null;render()};
+H.shNav=d=>{stopSpeak();ui.shadowIdx+=+d.d;ui.shadowResult=null;ui.myRec=null;ui.shadowStatus="";render();window.scrollTo(0,0)};
+H.shPlay=async()=>{if(ui.shadowResult){ui.shadowResult=null;render()}setShStatus("Listen…");await speak(curShadow().t);setShStatus("")};
+H.shSlow=async()=>{setShStatus("Listen slowly…");await speak(curShadow().t,Math.max(0.5,S.settings.rate-0.35));setShStatus("")};
+H.shRepeat=async()=>{
+  const tok=++speakToken;const t=curShadow().t;
+  for(let r=1;r<=3;r++){
+    if(tok!==speakToken)return;
+    setShStatus(`Listen… (${r}/3)`);const t0=Date.now();await speak(t);if(tok!==speakToken)return;
+    const dur=Date.now()-t0;setShStatus("Your turn — say it now! 🎤");await sleep(Math.max(1800,dur*1.4));
+  }
+  if(tok===speakToken){setShStatus("Nice. Now try “Check my pronunciation”.");markShadow(null)}
+};
+H.shCheck=async()=>{
+  stopSpeak();const btn=$("#shCheckBtn");btn.classList.add("rec");btn.innerHTML=I.mic+" Listening… speak now";
+  try{const r=await listenOnce(t=>{btn.innerHTML=I.mic+" "+esc(t)});
+    if(!r.text){toast("I didn't hear anything. Try again closer to the mic.");render();return}
+    const best=r.alts.map(a=>({a,c:compare(curShadow().t,a)})).sort((x,y)=>y.c.score-x.c.score)[0];
+    ui.shadowResult=Object.assign(best.c,{said:best.a});markShadow(best.c.score);render();
+  }catch(e){srError(e);render()}
+};
+H.shRec=async()=>{
+  if(!ui.recording){stopSpeak();if(await startRecording()){ui.recording=true;render()}}
+  else{ui.recording=false;ui.myRec=await stopRecording();markShadow(null);render()}
+};
+
+/* ================= SOUNDS ================= */
+function rSounds(){
+  if(ui.sound)return rSoundDetail();
+  return `<h2>Sound drills</h2><p class="sub">The sounds that give away an Urdu accent, one at a time. Do one sound a week until it feels natural.</p>
+  <div class="card list">${SOUNDS.map(s=>{const st=S.sounds[s.id];const pct=st&&st.attempts?Math.round(st.correct/st.attempts*100):null;
+    return `<div class="item" data-a="soOpen" data-id="${s.id}" style="cursor:pointer"><div class="ico" style="width:44px;height:44px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font:700 16px Georgia,serif;color:var(--accent);flex:none">${esc(s.icon)}</div><div class="grow"><b>${esc(s.title)}</b><div class="muted small">${st?`${st.attempts} attempts`:"Not started"}</div></div>${pct!=null?scoreBadge(pct):""}</div>`}).join("")}</div>`;
+}
+const wtxt=w=>Array.isArray(w)?w[0]:w;
+const whint=w=>Array.isArray(w)?w[1]:"";
+function rSoundDetail(){
+  const s=SOUNDS.find(x=>x.id===ui.sound);const q=ui.quiz;
+  return `<button class="back" data-a="soBack">${I.back} All sounds</button>
+  <h2>${esc(s.title)}</h2>
+  <div class="card"><p style="margin-top:0">${esc(s.why)}</p><div class="tip">👄 ${s.tip}</div></div>
+  <div class="card"><h3>Listen &amp; repeat</h3><p class="muted small" style="margin-top:-4px">Tap a word to hear it, then say it out loud 3 times.</p>
+    ${s.words.map(w=>`<button class="wordchip" data-a="say" data-text="${esc(wtxt(w))}">${esc(wtxt(w))}${whint(w)?` <small>${esc(whint(w))}</small>`:""}</button>`).join("")}
+    <div class="hr"></div><div class="row between"><i>${esc(s.line)}</i><button class="play" data-a="say" data-text="${esc(s.line)}">${I.play}</button></div>
+  </div>
+  ${s.pairs?`<div class="card"><h3>Hear the difference</h3>
+    ${s.pairs.map(p=>`<div class="pair"><button class="btn sm" data-a="say" data-text="${esc(p[0])}">${I.play} ${esc(p[0])}</button><span class="vs">vs</span><button class="btn sm" data-a="say" data-text="${esc(p[1])}">${I.play} ${esc(p[1])}</button></div>`).join("")}
+  </div>
+  <div class="card"><h3>Ear training quiz</h3><p class="muted small" style="margin-top:-4px">Which word did you hear? If your ear can't hear the difference, your mouth can't make it.</p>
+    ${q?`<button class="btn block" data-a="quizReplay">${I.play} Play again</button>
+      <div class="quizopts">${q.opts.map(o=>`<button class="btn ${q.answered?(o===q.word?"right":(o===q.picked?"wrong":"")):""}" data-a="quizPick" data-w="${esc(o)}" ${q.answered?"disabled":""}>${esc(o)}</button>`).join("")}</div>
+      <div class="row between" style="margin-top:12px"><span class="muted small">Score: ${q.right}/${q.total}</span>${q.answered?`<button class="btn sm primary" data-a="quizNext">Next ${I.next}</button>`:""}</div>`
+     :`<button class="btn primary block" data-a="quizStart">${I.play} Start quiz</button>`}
+  </div>`:""}
+  <div class="card"><h3>Say it — mic test</h3><p class="muted small" style="margin-top:-4px">Say the word clearly. If the app understands it, a British listener would too.</p>
+    ${ui.sayWord?`<div class="row between"><div class="sentence" style="margin:0">${esc(ui.sayWord)}</div><button class="play" data-a="say" data-text="${esc(ui.sayWord)}">${I.play}</button></div>
+      <button class="btn blue block" style="margin-top:12px" data-a="sayGo" id="sayBtn">${I.mic} Tap and say it</button>
+      ${ui.sayResult?`<div style="margin-top:12px" class="${ui.sayResult.ok?"":""}"><span class="badge ${ui.sayResult.ok?"good":"bad"}">${ui.sayResult.ok?"✓ Clear!":"✗ Not quite"}</span> <span class="small muted">Heard: “${esc(ui.sayResult.heard||"nothing")}”</span>${ui.sayResult.ok?"":`<div class="small" style="margin-top:6px">Tap play, copy the mouth position from the tip above, and try again.</div>`}</div>`:""}
+      <button class="btn block" style="margin-top:10px" data-a="sayNext">New word ${I.next}</button>`
+     :`<button class="btn primary block" data-a="sayNext">${I.mic} Start mic test</button>`}
+  </div>`;
+}
+function soundStat(ok){const st=S.sounds[ui.sound]||(S.sounds[ui.sound]={attempts:0,correct:0});st.attempts++;if(ok)st.correct++;bump("sound")}
+H.soOpen=d=>{ui.sound=d.id;ui.quiz=null;ui.sayWord=null;ui.sayResult=null;render();window.scrollTo(0,0)};
+H.soBack=()=>{stopSpeak();ui.sound=null;render()};
+function newQuiz(prev){const s=SOUNDS.find(x=>x.id===ui.sound);const p=rand(s.pairs);const word=rand(p);
+  ui.quiz={word,opts:Math.random()<.5?[p[0],p[1]]:[p[1],p[0]],answered:false,picked:null,right:prev?prev.right:0,total:prev?prev.total:0};render();speak(word)}
+H.quizStart=()=>newQuiz(null);
+H.quizNext=()=>newQuiz(ui.quiz);
+H.quizReplay=()=>speak(ui.quiz.word);
+H.quizPick=d=>{const q=ui.quiz;if(q.answered)return;q.answered=true;q.picked=d.w;q.total++;const ok=d.w===q.word;if(ok)q.right++;soundStat(ok);render()};
+H.sayNext=()=>{const s=SOUNDS.find(x=>x.id===ui.sound);const pool=s.words.map(wtxt).concat(s.pairs?s.pairs.flat():[]);let w;do{w=rand(pool)}while(pool.length>1&&w===ui.sayWord);ui.sayWord=w;ui.sayResult=null;render()};
+H.sayGo=async()=>{
+  stopSpeak();const btn=$("#sayBtn");btn.classList.add("rec");btn.innerHTML=I.mic+" Listening…";
+  try{const r=await listenOnce();const target=toks(ui.sayWord).join(" ");
+    const ok=r.alts.some(a=>(" "+toks(a).join(" ")+" ").includes(" "+target+" "));
+    ui.sayResult={ok,heard:r.text};soundStat(ok);render();
+  }catch(e){srError(e);render()}
+};
+
+/* ================= PHRASES (spaced review) ================= */
+const INTERVALS=[0,1,2,4,8,16,32];
+function addToDeck(id){if(!S.phrases[id]){S.phrases[id]={box:0,due:todayKey()};save()}}
+function dueList(){const t=todayKey();return Object.entries(S.phrases).filter(([id,p])=>p.due<=t).map(([id])=>PHRASES.find(x=>x.id===id)).filter(Boolean)}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return dkey(d)}
+function rPhrases(){
+  const due=dueList();const deckN=Object.keys(S.phrases).length;
+  const seg=`<div class="seg"><button class="${ui.phraseMode==="review"?"on":""}" data-a="phMode" data-m="review">Review${due.length?` (${due.length})`:""}</button><button class="${ui.phraseMode==="browse"?"on":""}" data-a="phMode" data-m="browse">Browse</button><button class="${ui.phraseMode==="deck"?"on":""}" data-a="phMode" data-m="deck">My deck (${deckN})</button></div>`;
+  let body="";
+  if(ui.phraseMode==="review"){
+    if(!due.length){
+      body=`<div class="card empty"><div style="font-size:40px">${deckN?"🎉":"📚"}</div><p><b>${deckN?"All caught up!":"Your deck is empty"}</b><br>${deckN?"Nothing due right now. Add new phrases to keep going.":"Add real British phrases and the app will remind you just before you forget them."}</p>
+        <button class="btn primary" data-a="phAddNew">${I.plus} Add 5 new phrases</button></div>`;
+    }else{
+      const p=due[0];const st=S.phrases[p.id];
+      body=`<div class="card flash"><div class="muted small" style="margin-bottom:10px">${esc(p.cat)} · ${due.length} due</div>
+        <div class="ph">${esc(p.p)}</div>
+        <div><button class="play" data-a="say" data-text="${esc(p.p)}">${I.play}</button></div>
+        ${ui.reveal?`<div class="hr"></div><div style="font-size:17px;margin-bottom:8px">${esc(p.m)}</div><div class="row" style="justify-content:center"><i>${esc(p.e)}</i><button class="play" data-a="say" data-text="${esc(p.e)}">${I.play}</button></div>
+          <p class="muted small">Now say the example out loud, then make your own sentence with it.</p>`
+         :`<p class="muted small" style="margin-top:14px">Do you know what it means and when to use it?</p>`}
+      </div>
+      ${ui.reveal?`<div class="grid3"><button class="btn" data-a="phRate" data-r="0" style="color:var(--bad)">Again</button><button class="btn" data-a="phRate" data-r="1">Good</button><button class="btn primary" data-a="phRate" data-r="2">Easy</button></div>`
+       :`<button class="btn primary block" data-a="phReveal">Show meaning</button>`}`;
+    }
+  }else if(ui.phraseMode==="browse"){
+    const cats=["All",...Object.keys(PHRASES_RAW)];
+    body=`<input class="search" id="phSearch" placeholder="Search ${PHRASES.length} phrases…" value="${esc(ui.phraseQ)}" autocomplete="off">
+      <div class="chips">${cats.map(c=>`<button class="chip ${c===ui.phraseCat?"on":""}" data-a="phCat" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+      <div class="card list" id="plist"></div>`;
+  }else{
+    const ids=Object.keys(S.phrases);
+    body=ids.length?`<div class="card list">${ids.map(id=>{const p=PHRASES.find(x=>x.id===id);if(!p)return"";const b=S.phrases[id].box;const lab=b>=4?["good","Mastered"]:b>=2?["warn","Familiar"]:["","Learning"];
+      return `<div class="item"><button class="play" data-a="say" data-text="${esc(p.p)}">${I.play}</button><div class="grow"><b>${esc(p.p)}</b><div class="muted small">${esc(p.m)}</div></div><span class="badge ${lab[0]}">${lab[1]}</span></div>`}).join("")}</div>`
+      :`<div class="card empty">No phrases yet. Add some from Browse or tap below.<br><br><button class="btn primary" data-a="phAddNew">${I.plus} Add 5 new phrases</button></div>`;
+  }
+  return `<h2>Phrases</h2><p class="sub">Native speakers talk in chunks, not single words. Learn the chunk, use it today.</p>${seg}${body}`;
+}
+function renderPhraseList(){
+  const el=$("#plist");if(!el)return;const q=ui.phraseQ.trim().toLowerCase();
+  const list=PHRASES.filter(p=>(ui.phraseCat==="All"||p.cat===ui.phraseCat)&&(!q||(p.p+" "+p.m+" "+p.e).toLowerCase().includes(q)));
+  el.innerHTML=list.length?list.map(p=>`<div class="item"><button class="play" data-a="say" data-text="${esc(p.p)}">${I.play}</button><div class="grow"><b>${esc(p.p)}</b><div class="small">${esc(p.m)}</div><div class="muted small"><i>${esc(p.e)}</i></div></div>${S.phrases[p.id]?`<span class="badge good">✓</span>`:`<button class="play" data-a="phAdd" data-id="${p.id}" aria-label="Add">${I.plus}</button>`}</div>`).join(""):`<div class="empty">No phrases found.</div>`;
+}
+document.addEventListener("input",e=>{if(e.target.id==="phSearch"){ui.phraseQ=e.target.value;renderPhraseList()}});
+H.phMode=d=>{ui.phraseMode=d.m;ui.reveal=false;render()};
+H.phCat=d=>{ui.phraseCat=d.c;render()};
+H.phAdd=d=>{addToDeck(d.id);bump("phrases");toast("Added to your deck");renderPhraseList()};
+H.phAddNew=()=>{const fresh=PHRASES.filter(p=>!S.phrases[p.id]);if(!fresh.length){toast("You've added every phrase!");return}
+  const start=dayIndex()%fresh.length;const pick=[];for(let i=0;i<Math.min(5,fresh.length);i++)pick.push(fresh[(start+i)%fresh.length]);
+  pick.forEach(p=>addToDeck(p.id));ui.phraseMode="review";ui.reveal=false;toast(`${pick.length} phrases added`);render()};
+H.phReveal=()=>{ui.reveal=true;render();const p=dueList()[0];if(p)speak(p.e)};
+H.phRate=d=>{const p=dueList()[0];if(!p)return;const st=S.phrases[p.id];const r=+d.r;
+  if(r===0){st.box=0;st.due=todayKey();delete S.phrases[p.id];S.phrases[p.id]=st}
+  else{st.box=Math.min(INTERVALS.length-1,st.box+r);st.due=addDays(INTERVALS[st.box])}
+  bump("phrases");ui.reveal=false;render()};
+
+/* ================= SPEAK ================= */
+const fmt=s=>`${Math.floor(s/60)}:${pad(Math.floor(s%60))}`;
+function rSpeak(){
+  if(ui.viewSession!=null&&S.sessions[ui.viewSession])return rResult(S.sessions[ui.viewSession],true);
+  if(ui.session)return rLive();
+  if(ui.result)return rResult(ui.result,false);
+  if(ui.mode){
+    const m=MODES.find(x=>x.id===ui.mode);
+    return `<button class="back" data-a="spBack">${I.back} All modes</button>
+    <div class="card"><div class="row between"><span class="badge">${m.e} ${esc(m.t)}</span><button class="btn sm" data-a="spNewPrompt">↻ New prompt</button></div>
+      <div class="prompt">${esc(ui.prompt)}</div>
+      <div class="muted small" style="margin-bottom:8px">Aim to talk for:</div>
+      <div class="chips" style="padding-bottom:4px">${[60,120,180,300].map(t=>`<button class="chip ${ui.target===t?"on":""}" data-a="spTarget" data-t="${t}">${t/60} min</button>`).join("")}</div>
+      <div class="tip small" style="margin:12px 0">Don't stop to translate. If you don't know a word, describe it (“the thing you use to…”). Keep going.</div>
+      <button class="btn primary block" data-a="spStart" data-k="transcript">${I.mic} Start (with live transcript)</button>
+      <button class="btn block" style="margin-top:10px" data-a="spStart" data-k="audio">${I.rec} Record audio only (to listen back)</button>
+    </div>`;
+  }
+  const hist=S.sessions.slice().reverse().slice(0,10);
+  return `<h2>Speak</h2><p class="sub">Fluency comes from speaking, not studying. Pick a situation and talk without stopping.</p>
+  <div class="modes">${MODES.map(m=>`<button class="mode" data-a="spMode" data-id="${m.id}"><div class="e">${m.e}</div><b>${esc(m.t)}</b><span>${esc(m.d)}</span></button>`).join("")}</div>
+  ${hist.length?`<div class="card" style="margin-top:14px"><h3>History</h3><div class="list">${hist.map(s=>`<div class="item" data-a="openSession" data-i="${S.sessions.indexOf(s)}" style="cursor:pointer"><div class="grow"><b style="font-size:14.5px">${esc(s.prompt)}</b><div class="muted small">${s.date} · ${fmt(s.sec)}${s.wpm?` · ${s.wpm} wpm`:""}${s.fillers!=null?` · ${s.fillers} fillers`:""}</div></div></div>`).join("")}</div></div>`:""}`;
+}
+function rLive(){
+  const s=ui.session;
+  return `<div class="card"><div class="muted small">${esc(MODES.find(m=>m.id===s.mode).t)}</div><div class="prompt" style="font-size:18px">${esc(s.prompt)}</div>
+    <div class="timer" id="spTimer">${fmt(s.sec)}</div><div class="bar" style="margin:8px 0 14px"><i id="spBar" style="width:${Math.min(100,s.sec/s.target*100)}%"></i></div>
+    ${s.kind==="transcript"?`<div class="live" id="spLive"><i>Start speaking… your words will appear here.</i></div>`:`<div class="empty">🔴 Recording… speak naturally.</div>`}
+    <button class="btn rec block" style="margin-top:14px" data-a="spStop">${I.stop} Finish</button>
+  </div>`;
+}
+let spTimer=null,spRec=null;
+H.spMode=d=>{ui.mode=d.id;ui.prompt=rand(MODES.find(m=>m.id===d.id).p);ui.viewSession=null;render()};
+H.spBack=()=>{ui.mode=null;render()};
+H.spNewPrompt=()=>{const ps=MODES.find(m=>m.id===ui.mode).p;let p;do{p=rand(ps)}while(ps.length>1&&p===ui.prompt);ui.prompt=p;render()};
+H.spTarget=d=>{ui.target=+d.t;render()};
+H.spStart=async d=>{
+  stopSpeak();
+  if(d.k==="transcript"&&!SR){toast("Live transcript isn't supported here, recording audio instead");d={k:"audio"}}
+  const s={mode:ui.mode,prompt:ui.prompt,target:ui.target,kind:d.k,sec:0,committed:"",current:"",running:true,t0:Date.now()};
+  if(d.k==="audio"){if(!(await startRecording()))return}
+  ui.session=s;render();
+  spTimer=setInterval(()=>{s.sec=(Date.now()-s.t0)/1000;const t=$("#spTimer"),b=$("#spBar");if(t)t.textContent=fmt(s.sec);if(b){b.style.width=Math.min(100,s.sec/s.target*100)+"%";if(s.sec>=s.target)b.parentElement.classList.add("done")}},250);
+  if(d.k==="transcript")startLiveSR(s);
+};
+function startLiveSR(s){
+  const r=new SR();r.lang="en-GB";r.interimResults=true;r.continuous=false;
+  r.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;s.current=t;updLive(s)};
+  r.onerror=e=>{if(e.error==="not-allowed"){toast("Please allow microphone access");s.running=false;H.spStop()}else if(e.error==="network"){toast("Live transcript needs internet. Switch to audio-only when offline.")}};
+  r.onend=()=>{if(s.current.trim())s.committed+=s.current.trim()+" ";s.current="";updLive(s);if(s.running){setTimeout(()=>{if(s.running)try{startLiveSR(s)}catch(e){}},120)}};
+  spRec=r;try{r.start()}catch(e){}
+}
+function updLive(s){const el=$("#spLive");if(!el)return;el.innerHTML=(s.committed||s.current)?esc(s.committed)+`<i>${esc(s.current)}</i>`:"<i>Listening…</i>";el.scrollTop=el.scrollHeight}
+H.spStop=async()=>{
+  const s=ui.session;if(!s)return;s.running=false;clearInterval(spTimer);
+  s.sec=(Date.now()-s.t0)/1000;
+  let audio=null;
+  if(s.kind==="audio")audio=await stopRecording();
+  else{try{spRec&&spRec.stop()}catch(e){}await sleep(700);if(s.current.trim())s.committed+=s.current.trim()+" "}
+  const sec=Math.round(s.sec);
+  const res={date:todayKey(),mode:s.mode,prompt:s.prompt,sec,kind:s.kind};
+  if(s.kind==="transcript")Object.assign(res,analyse(s.committed.trim(),sec));
+  bump("speakSec",sec);
+  S.sessions.push(res);if(S.sessions.length>60)S.sessions=S.sessions.slice(-60);save();
+  ui.session=null;ui.result=Object.assign({},res,{audio});ui.viewSession=null;render();window.scrollTo(0,0);
+};
+function analyse(text,sec){
+  const words=text.split(/\s+/).filter(Boolean);
+  const wpm=sec>5?Math.round(words.length/(sec/60)):0;
+  let fillers=0;const fcount={};
+  FILLERS.forEach(f=>{const re=new RegExp("\\b"+f.replace(/ /g,"\\s+")+"\\b","gi");const m=text.match(re);if(m){fillers+=m.length;fcount[f.replace("+","")]=m.length}});
+  const flags=[];DESI.forEach(([re,label,fix])=>{re.lastIndex=0;if(re.test(text))flags.push([label,fix])});
+  return {transcript:text,words:words.length,wpm,fillers,fcount,flags};
+}
+function highlight(text){
+  let h=esc(text);
+  DESI.forEach(([re])=>{h=h.replace(new RegExp(re.source,"gi"),m=>`<mark class="flag">${m}</mark>`)});
+  FILLERS.forEach(f=>{h=h.replace(new RegExp("\\b("+f.replace(/ /g,"\\s+")+")\\b(?![^<]*<\\/mark>)","gi"),'<mark class="fill">$1</mark>')});
+  return h;
+}
+function rResult(r,saved){
+  const m=MODES.find(x=>x.id===r.mode)||{t:"Speaking",e:"💬"};
+  const wpmMsg=!r.wpm?"":r.wpm<90?"A bit slow. Try linking words together and pausing less.":r.wpm<=170?"Natural conversational pace. Lovely.":"Quite fast. Slow down slightly for clarity.";
+  return `${saved?`<button class="back" data-a="spHome">${I.back} Speak</button>`:""}
+  <h2>${saved?"Session":"Well done! 🎉"}</h2><p class="sub">${m.e} ${esc(m.t)} · ${r.date}</p>
+  <div class="card"><div class="prompt" style="font-size:18px;margin-top:0">${esc(r.prompt)}</div>
+    <div class="grid3">
+      <div class="stat"><b>${fmt(r.sec)}</b><span>time</span></div>
+      ${r.kind==="transcript"?`<div class="stat"><b>${r.wpm||"–"}</b><span>words / min</span></div><div class="stat"><b>${r.fillers}</b><span>fillers</span></div>`:`<div class="stat" style="grid-column:span 2"><b>🎧</b><span>audio session</span></div>`}
+    </div>
+    ${wpmMsg?`<p class="small" style="margin-bottom:0">⏱ ${wpmMsg}</p>`:""}
+    ${r.kind==="transcript"&&r.fillers>3?`<p class="small">💬 Try replacing “${esc(Object.keys(r.fcount).sort((a,b)=>r.fcount[b]-r.fcount[a])[0])}” with a short pause, or “Let me think…”.</p>`:""}
+  </div>
+  ${r.audio?`<div class="card"><h3>Listen back</h3><p class="muted small" style="margin-top:-4px">Listen for: v/w, th, heavy t/d, and whether your rhythm sounds flat.</p><audio controls src="${r.audio}"></audio></div>`:""}
+  ${r.kind==="transcript"?`
+    ${r.flags&&r.flags.length?`<div class="card"><h3>Sounds more natural as…</h3>${r.flags.map(f=>`<div class="note"><b>${esc(f[0])}</b> → ${esc(f[1])}</div>`).join("")}</div>`:""}
+    <div class="card"><h3>What you said</h3>${r.transcript?`<div class="transcript">${highlight(r.transcript)}</div><p class="muted small"><mark class="fill">yellow</mark> = filler words · <mark class="flag">red</mark> = not used in British English</p>`:`<p class="muted">No words were picked up. Check your mic or internet connection, or use audio-only mode.</p>`}</div>`:""}
+  ${saved?`<button class="btn danger block" data-a="spDelete">Delete session</button>`:`<div class="grid2"><button class="btn block" data-a="spAgain">↻ Same prompt</button><button class="btn primary block" data-a="spNext">New prompt ${I.next}</button></div>`}`;
+}
+H.spHome=()=>{ui.viewSession=null;ui.result=null;ui.mode=null;render()};
+H.spAgain=()=>{ui.mode=ui.result.mode;ui.prompt=ui.result.prompt;ui.result=null;render()};
+H.spNext=()=>{ui.mode=ui.result.mode;ui.result=null;H.spNewPrompt()};
+H.spDelete=()=>{if(!confirm("Delete this session?"))return;S.sessions.splice(ui.viewSession,1);save();H.spHome()};
+
+/* ================= SETTINGS ================= */
+function applyTheme(){document.documentElement.dataset.theme=S.settings.theme;document.querySelector('meta[name=theme-color]').content=S.settings.theme==="light"?"#f4f2ec":"#0d1322"}
+H.theme=()=>{S.settings.theme=S.settings.theme==="dark"?"light":"dark";applyTheme();save()};
+function openSettings(){
+  const gb=gbVoices(),en=voices.filter(v=>/^en/i.test(v.lang)&&!/en[-_]GB/i.test(v.lang));
+  const cur=pickVoice();
+  $("#sheet").innerHTML=`<div class="row between"><h2 style="margin:0">Settings</h2><button class="iconbtn" data-a="closeModal">✕</button></div>
+  <div class="card" style="margin-top:14px"><h3>British voice</h3>
+    ${TTS?`<select class="sel" id="voiceSel"><option value="">Automatic (best British voice)</option>
+      ${gb.length?`<optgroup label="British">${gb.map(v=>`<option value="${esc(v.voiceURI)}" ${S.settings.voiceURI===v.voiceURI?"selected":""}>${esc(v.name)}</option>`).join("")}</optgroup>`:""}
+      ${en.length?`<optgroup label="Other English">${en.map(v=>`<option value="${esc(v.voiceURI)}" ${S.settings.voiceURI===v.voiceURI?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</optgroup>`:""}
+    </select>
+    <p class="muted small">Using: ${cur?esc(cur.name):"default voice"}${!gb.length?" — no British voice found on this device. On Android: Settings → Text-to-speech → Google → install English (UK).":""}</p>
+    <div class="row between"><span>Speed</span><b id="rateVal">${S.settings.rate.toFixed(2)}×</b></div>
+    <input type="range" id="rateSel" min="0.6" max="1.2" step="0.05" value="${S.settings.rate}">
+    <button class="btn block" style="margin-top:10px" data-a="say" data-text="Hello! Lovely to meet you. Shall we practise some English today?">${I.play} Test voice</button>`
+    :`<p class="muted">This browser can't play speech.</p>`}
+  </div>
+  <div class="card"><h3>Appearance</h3><div class="seg" style="margin:0"><button class="${S.settings.theme==="dark"?"on":""}" data-a="setTheme" data-v="dark">Dark</button><button class="${S.settings.theme==="light"?"on":""}" data-a="setTheme" data-v="light">Light</button></div></div>
+  <div class="card"><h3>Your data</h3><p class="muted small" style="margin-top:-4px">Everything is stored only on this device. Back it up to move it to another phone or PC.</p>
+    <div class="grid2"><button class="btn block" data-a="export">⬇ Back up</button><button class="btn block" data-a="import">⬆ Restore</button></div>
+    <button class="btn danger block" style="margin-top:10px" data-a="reset">Reset all progress</button></div>
+  <div class="card small"><h3>Good to know</h3>
+    <p class="muted" style="margin:0">• Works offline: drills, phrases, shadowing, recording.<br>• “Check my pronunciation” and live transcripts use your browser's speech service, which usually needs internet. Chrome works best.<br>• Install: in Chrome tap ⋮ → <b>Add to Home screen</b> (iPhone: Share → Add to Home Screen).</p>
+    <p class="muted" style="margin:10px 0 0">Fluent v1.0</p></div>`;
+  $("#modal").classList.remove("hidden");
+  const vs=$("#voiceSel");if(vs)vs.onchange=()=>{S.settings.voiceURI=vs.value;save();openSettings()};
+  const rs=$("#rateSel");if(rs)rs.oninput=()=>{S.settings.rate=+rs.value;$("#rateVal").textContent=S.settings.rate.toFixed(2)+"×";save()};
+}
+H.settings=openSettings;
+H.closeModal=()=>$("#modal").classList.add("hidden");
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")H.closeModal()});
+H.setTheme=d=>{S.settings.theme=d.v;applyTheme();save();openSettings()};
+H.export=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`fluent-backup-${todayKey()}.json`;document.body.appendChild(a);a.click();a.remove();toast("Backup downloaded")};
+H.import=()=>$("#importFile").click();
+$("#importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data.days||!data.settings)throw 0;if(!confirm("Replace your current progress with this backup?"))return;S=Object.assign(defaultState(),data);save();applyTheme();H.closeModal();render();toast("Backup restored")}catch(err){toast("That file isn't a Fluent backup")}e.target.value=""});
+H.reset=()=>{if(!confirm("Delete ALL progress? This can't be undone."))return;const th=S.settings;S=defaultState();S.settings=th;save();H.closeModal();render();toast("Progress reset")};
+
+/* ================= BOOT ================= */
+applyTheme();render();
+setTimeout(()=>$("#splash").classList.add("hide"),1100);
+setTimeout(()=>$("#splash").remove(),1700);
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
